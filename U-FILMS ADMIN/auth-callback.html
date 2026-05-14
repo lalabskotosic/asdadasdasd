@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" class="ds-theme">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Completing sign-in — U-FILMS</title>
+  <link rel="stylesheet" href="static/styles.css">
+  <link rel="stylesheet" href="static/design-system.css">
+</head>
+<body class="ds-theme ds-page-bg">
+  <div class="ds-ambient-glow ds-ambient-glow--orange" aria-hidden="true"></div>
+  <div class="ds-ambient-glow ds-ambient-glow--gold" aria-hidden="true"></div>
+  <div class="ds-content">
+    <div class="ds-callback-card">
+      <p class="ds-oauth-hint" style="margin:0 0 1rem;">
+        <span class="ds-live-dot" aria-hidden="true"></span>
+        <span id="callback-status">Securing your session…</span>
+      </p>
+      <p class="muted" style="font-size:0.85rem;">If nothing happens, <a href="login.html">return to sign in</a>.</p>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="static/config.js"></script>
+  <script src="static/auth-callback.js"></script>
+</body>
+</html>

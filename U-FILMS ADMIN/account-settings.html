@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" class="ds-theme">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Settings - U-FILMS Admin</title>
+  <link rel="stylesheet" href="static/styles.css">
+  <link rel="stylesheet" href="static/design-system.css">
+</head>
+<body class="ds-theme">
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-wrap">
+        <div class="brand-logo">U</div>
+        <div>
+          <div class="brand">U-FILMS</div>
+          <div class="brand-sub">Admin Panel</div>
+        </div>
+      </div>
+      <nav class="menu">
+        <a href="index.html" data-section="dashboard">Dashboard</a>
+        <a href="account-settings.html" data-section="settings" class="active">Account Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="user-chip" class="user-chip">...</div>
+        <a id="logout-btn" href="#" class="logout-link">Logout</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content-area">
+      <header class="topbar no-print">
+        <div class="topbar-hint muted">Manage your account and security settings</div>
+        <div class="topbar-user">
+          <div id="topbar-display-name" class="topbar-name">Admin User</div>
+          <div id="topbar-email" class="topbar-email"></div>
+        </div>
+      </header>
+
+      <section class="page-section settings-container">
+        <div class="page-head">
+          <h1 class="page-title">Account Settings</h1>
+          <div class="page-actions">
+            <button type="button" class="btn btn-secondary" id="pleaseee-btn">Pleaseee</button>
+          </div>
+        </div>
+
+        <!-- Settings Tabs -->
+        <div class="settings-tabs">
+          <button class="settings-tab active" data-tab="profile">👤 Profile</button>
+          <button class="settings-tab" data-tab="password">🔐 Password</button>
+          <button class="settings-tab" data-tab="2fa">🛡️ Two-Factor Auth</button>
+          <button class="settings-tab" data-tab="sessions">🔑 Sessions</button>
+        </div>
+
+        <!-- Profile Tab -->
+        <div id="tab-profile" class="settings-panel active">
+          <div class="settings-section">
+            <h3>Profile Information</h3>
+            <form id="profile-form" class="settings-form">
+              <div class="form-group">
+                <label for="profile-name">Full Name</label>
+                <input id="profile-name" type="text" placeholder="Your full name" required>
+              </div>
+
+              <div class="form-group">
+                <label for="profile-email">Email Address</label>
+                <input id="profile-email" type="email" placeholder="your@email.com" disabled>
+                <small style="color: var(--gray-500);">Email cannot be changed</small>
+              </div>
+
+              <div class="form-group">
+                <label for="profile-role">Role</label>
+                <select id="profile-role" disabled>
+                  <option>Head</option>
+                  <option>Developer</option>
+                  <option>Professor</option>
+                </select>
+                <small style="color: var(--gray-500);">Contact an administrator to change your role</small>
+              </div>
+
+              <div class="form-group">
+                <label for="profile-department">Department</label>
+                <input id="profile-department" type="text" placeholder="e.g., Engineering">
+              </div>
+
+              <div class="form-group">
+                <label for="profile-phone">Phone Number (Optional)</label>
+                <input id="profile-phone" type="tel" placeholder="+1 (555) 123-4567">
+              </div>
+
+              <div class="action-buttons">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <button type="button" class="btn btn-secondary">Cancel</button>
+              </div>
+            </form>
+
+            <div class="settings-chart-card card chart-card">
+              <div class="chart-caption">Recent account activity</div>
+              <div class="settings-graph">
+                <div class="graph-bar" style="--level:0.92;"><div class="graph-bar-fill"></div><span>Mon</span></div>
+                <div class="graph-bar" style="--level:0.78;"><div class="graph-bar-fill"></div><span>Tue</span></div>
+                <div class="graph-bar" style="--level:0.64;"><div class="graph-bar-fill"></div><span>Wed</span></div>
+                <div class="graph-bar" style="--level:0.86;"><div class="graph-bar-fill"></div><span>Thu</span></div>
+                <div class="graph-bar" style="--level:0.74;"><div class="graph-bar-fill"></div><span>Fri</span></div>
+              </div>
+            </div>
+
+            <div id="profile-error" class="status-message status-error hidden"></div>
+            <div id="profile-success" class="status-message status-success hidden"></div>
+          </div>
+        </div>
+
+        <!-- Password Tab -->
+        <div id="tab-password" class="settings-panel hidden">
+          <div class="settings-section">
+            <h3>Change Password</h3>
+            <form id="password-form" class="settings-form">
+              <div class="form-group">
+                <label for="current-password">Current Password</label>
+                <input 
+                  id="current-password" 
+                  type="password" 
+                  placeholder="Enter current password" 
+                  required
+                  autocomplete="current-password"
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="new-password">New Password</label>
+                <input 
+                  id="new-password" 
+                  type="password" 
+                  placeholder="Create a new password" 
+                  required
+                  autocomplete="new-password"
+                >
+                <small style="color: var(--gray-500);">
+                  At least 8 characters, including uppercase, lowercase, numbers, and symbols
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label for="confirm-password">Confirm New Password</label>
+                <input 
+                  id="confirm-password" 
+                  type="password" 
+                  placeholder="Confirm new password" 
+                  required
+                  autocomplete="new-password"
+                >
+              </div>
+
+              <div class="action-buttons">
+                <button type="submit" class="btn btn-primary">Update Password</button>
+                <button type="button" class="btn btn-secondary">Cancel</button>
+              </div>
+            </form>
+            <div id="password-error" class="status-message status-error hidden"></div>
+            <div id="password-success" class="status-message status-success hidden"></div>
+          </div>
+        </div>
+
+        <!-- 2FA Tab -->
+        <div id="tab-2fa" class="settings-panel hidden">
+          <div class="settings-section">
+            <h3>Two-Factor Authentication</h3>
+
+            <div id="2fa-disabled" class="settings-form">
+              <div class="two-fa-status disabled">
+                <div class="two-fa-status-text">
+                  <div class="two-fa-status-title">🔓 Not Enabled</div>
+                  <div class="two-fa-status-desc">Add an extra layer of security to your account</div>
+                </div>
+                <button type="button" id="setup-2fa-btn" class="btn btn-primary">Set Up 2FA</button>
+              </div>
+            </div>
+
+            <div id="2fa-enabled" class="settings-form hidden">
+              <div class="two-fa-status">
+                <div class="two-fa-status-text">
+                  <div class="two-fa-status-title">✓ Enabled</div>
+                  <div class="two-fa-status-desc">Your account is protected with two-factor authentication</div>
+                </div>
+                <button type="button" id="disable-2fa-btn" class="btn btn-danger">Disable 2FA</button>
+              </div>
+
+              <div style="margin-top: 1.5rem; padding: 1.5rem; background-color: var(--dark-bg); border-radius: var(--border-radius);">
+                <h4 style="margin-top: 0;">Backup Codes</h4>
+                <p style="color: var(--gray-400); font-size: 0.9rem;">
+                  Save these codes in a safe place. You can use them to access your account if you lose your authenticator device.
+                </p>
+                <div id="backup-codes-list" class="backup-codes">
+                  Loading...
+                </div>
+                <button type="button" id="download-codes-btn" class="btn btn-secondary" style="margin-top: 1rem;">
+                  📥 Download Codes
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Setup 2FA Modal (Hidden by default) -->
+          <div id="2fa-setup-section" class="settings-section hidden">
+            <h3>Set Up Two-Factor Authentication</h3>
+            <div style="max-width: 600px;">
+              <ol style="color: var(--gray-300); padding-left: 1.5rem; line-height: 1.8;">
+                <li><strong>Download an authenticator app</strong> like Google Authenticator, Microsoft Authenticator, or Authy</li>
+                <li><strong>Scan the QR code</strong> below with your authenticator app</li>
+                <li><strong>Enter the 6-digit code</strong> from your app to confirm setup</li>
+              </ol>
+
+              <div class="qr-code-container">
+                <img id="qr-code-img" src="" alt="QR Code for 2FA setup" style="display: none;">
+                <div id="qr-loading" style="color: var(--gray-400);">Generating QR code...</div>
+              </div>
+
+              <div class="form-group">
+                <label for="2fa-verify-code">Enter 6-digit code from your authenticator</label>
+                <input 
+                  id="2fa-verify-code" 
+                  type="text" 
+                  placeholder="000000" 
+                  maxlength="6"
+                  pattern="[0-9]{6}"
+                  required
+                >
+              </div>
+
+              <div class="action-buttons">
+                <button type="button" id="confirm-2fa-btn" class="btn btn-success">Confirm & Enable 2FA</button>
+                <button type="button" id="cancel-2fa-btn" class="btn btn-secondary">Cancel</button>
+              </div>
+            </div>
+            <div id="2fa-setup-error" class="status-message status-error hidden"></div>
+          </div>
+        </div>
+
+        <!-- Sessions Tab -->
+        <div id="tab-sessions" class="settings-panel hidden">
+          <div class="settings-section">
+            <h3>Active Sessions</h3>
+            <p style="color: var(--gray-400);">Manage your active login sessions across different devices.</p>
+
+            <div id="sessions-list">
+              <div style="text-align: center; padding: 2rem; color: var(--gray-500);">
+                Loading sessions...
+              </div>
+            </div>
+
+            <div style="margin-top: 2rem; padding: 1.5rem; background-color: var(--dark-bg); border-radius: var(--border-radius);">
+              <h4 style="margin-top: 0;">Sign Out Everywhere</h4>
+              <p style="color: var(--gray-400); margin-bottom: 1rem;">
+                Sign out from all devices except this one. You'll need to log in again on other devices.
+              </p>
+              <button type="button" id="signout-everywhere-btn" class="btn btn-danger">
+                Sign Out from All Devices
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="static/config.js"></script>
+  <script src="static/settings.js"></script>
+</body>
+</html>
