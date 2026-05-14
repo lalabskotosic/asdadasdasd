@@ -1,12 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ds-theme">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>U-FILMS Admin</title>
   <link rel="stylesheet" href="static/styles.css">
+  <link rel="stylesheet" href="static/design-system.css">
 </head>
-<body>
+<body class="ds-theme">
+  <div id="global-error-banner" class="global-error-banner hidden" role="alert">
+    <p id="global-error-msg" class="global-error-banner-text"></p>
+    <button type="button" id="global-error-dismiss" class="global-error-dismiss" aria-label="Dismiss alert">Dismiss</button>
+  </div>
   <section id="login-view" class="auth-container">
     <div class="auth-background">
       <div class="auth-glow auth-glow-1"></div>
@@ -19,6 +24,11 @@
           <h1 class="auth-title">Sign In</h1>
           <p class="auth-subtitle">Welcome to U-FILMS Admin Control Room</p>
         </div>
+        <button type="button" id="login-google-btn" class="ds-btn-google" aria-label="Continue with Google">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+        <div class="ds-auth-divider"><span>Or email</span></div>
         <form id="login-form" class="auth-form">
           <div class="auth-field">
             <label for="email">Email Address</label>
@@ -31,7 +41,10 @@
           <button type="submit" class="auth-button">Sign In</button>
         </form>
         <div id="login-error" class="status-message status-error hidden"></div>
-        <div class="auth-link"><p>Don't have an account? <a href="signup.html">Create one here</a></p></div>
+        <div class="auth-link">
+          <p>Don't have an account? <a href="signup.html">Create one here</a></p>
+          <p><a href="landing.html">Overview</a> · <a href="login.html">Dedicated sign-in page</a></p>
+        </div>
       </div>
     </div>
   </section>
@@ -39,141 +52,504 @@
   <section id="app-view" class="app-shell hidden">
     <aside class="sidebar">
       <div class="brand-wrap">
-        <div class="brand-logo">U</div>
+        <div class="brand-logo" aria-hidden="true">
+          <img src="pictures/U-FILMS.png" alt="" class="brand-logo-img" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+          <span class="brand-logo-fallback hidden">U</span>
+        </div>
         <div>
           <div class="brand">U-FILMS</div>
           <div class="brand-sub">Admin Panel</div>
         </div>
       </div>
-      <nav class="menu">
-        <a href="#" data-section="analytics" class="active">Analytics</a>
-        <a href="#" data-section="users">Users</a>
-        <a href="#" data-section="content">Content</a>
-        <a href="#" data-section="revenue">Revenue</a>
-        <a href="#" data-section="subscriptions">Subscriptions</a>
+      <nav class="menu" aria-label="Main">
+        <a href="#" data-section="analytics" class="active">Dashboard</a>
+        <a href="#" data-section="content-mgmt">Content Management</a>
+        <a href="#" data-section="monetization">Monetization</a>
+        <a href="#" data-section="video-list">Video List</a>
+        <a href="#" data-section="users">User Management</a>
+        <a href="#" data-section="comments">Comment Management</a>
+        <a href="#" data-section="settings">Settings</a>
         <div class="menu-help-group">
           <p class="menu-help-title">HELP</p>
-          <a href="#" data-section="permissions">Permissions</a>
-          <a href="#" data-section="settings">Settings</a>
           <a href="#" data-section="support">Support</a>
         </div>
       </nav>
       <div class="sidebar-footer">
         <div id="user-chip" class="user-chip">...</div>
-        <a id="logout-btn" href="#" class="logout-link">Logout</a>
+        <button type="button" id="logout-btn" class="logout-link">Logout</button>
       </div>
     </aside>
 
+    <div class="app-main-column">
     <main class="content-area">
-      <header class="topbar no-print">
-        <div class="topbar-hint muted">Use search and filters on each page below.</div>
-        <div class="topbar-user">
-          <div id="topbar-display-name" class="topbar-name">Admin User</div>
-          <div id="topbar-email" class="topbar-email"></div>
+      <header class="topbar topbar--app no-print">
+        <div class="topbar-left">
+          <h2 id="topbar-page-title" class="topbar-page-title">Admin Dashboard</h2>
+        </div>
+        <input type="search" id="global-admin-search" class="toolbar-input topbar-search" placeholder="Search..." aria-label="Search admin">
+        <div class="topbar-actions">
+          <div class="topbar-icons-wrap">
+            <span class="topbar-icon-wrap">
+              <button type="button" id="topbar-notify-btn" class="topbar-icon-btn topbar-icon-btn--btn" title="Notifications" aria-expanded="false" aria-controls="notification-dropdown" aria-label="Notifications">🔔</button>
+              <span id="topbar-notify-badge" class="topbar-notify-badge hidden" aria-hidden="true">0</span>
+            </span>
+            <button type="button" id="topbar-settings-btn" class="topbar-icon-btn topbar-icon-btn--btn" title="Open settings" aria-label="Settings">⚙</button>
+          </div>
+          <div class="topbar-user">
+            <div id="topbar-display-name" class="topbar-name">Admin User</div>
+            <div id="topbar-email" class="topbar-email"></div>
+          </div>
+          <div id="notification-dropdown" class="notification-dropdown hidden" role="region" aria-label="Notifications">
+            <div class="notification-dropdown-head"><span>Notifications</span><button type="button" id="notification-clear-btn" class="notification-clear">Clear</button></div>
+            <ul id="notification-list" class="notification-list"></ul>
+            <p id="notification-empty" class="notification-empty muted">No notifications yet.</p>
+          </div>
         </div>
       </header>
-      <p id="global-error" class="error-text hidden"></p>
 
+      <section id="print-report-header" class="print-report-header hidden" aria-hidden="true">
+        <div class="print-report-brand">
+          <img src="pictures/U-FILMS.png" alt="" class="print-report-logo" onerror="this.classList.add('hidden');">
+          <div>
+            <h1>U-FILMS ADMIN REPORT</h1>
+            <p id="print-report-meta">Generated report</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard -->
       <section id="section-analytics" class="page-section print-area">
-        <div class="page-head">
-          <h1 class="page-title">Analytics</h1>
+        <div class="page-head dashboard-page-head">
+          <div>
+            <p class="page-desc muted dashboard-kicker">Dashboard Overview</p>
+            <h1 class="page-title">Welcome back, <span id="dashboard-welcome-name">Admin</span></h1>
+          </div>
           <div class="toolbar no-print">
-            <input type="search" id="analytics-film-search" class="toolbar-input" placeholder="Search films�" aria-label="Search films">
-            <select id="analytics-film-category" class="toolbar-select" aria-label="Filter by category"></select>
-            <button type="button" id="analytics-print" class="btn-secondary">Print</button>
+            <button type="button" id="dashboard-generate-report" class="btn-secondary">Review report</button>
+            <button type="button" id="analytics-print" class="btn-secondary hidden" aria-hidden="true">Print</button>
           </div>
         </div>
         <div class="stat-grid">
-          <section class="dash-card stat-card"><p>Total users (site)</p><h3 id="metric-users">0</h3></section>
-          <section class="dash-card stat-card"><p>Total content</p><h3 id="metric-content">0</h3></section>
-          <section class="dash-card stat-card"><p>Monthly revenue</p><h3 id="metric-revenue">$0</h3></section>
-          <section class="dash-card stat-card"><p>Total views</p><h3 id="metric-views">0</h3></section>
+          <section class="dash-card stat-card"><p>Total Views</p><h3 id="metric-views">0</h3></section>
+          <section class="dash-card stat-card"><p>Total Films</p><h3 id="metric-films-count">0</h3></section>
+          <section class="dash-card stat-card"><p>Registered Users</p><h3 id="metric-users">0</h3></section>
+          <section class="dash-card stat-card"><p>Total Revenue</p><h3 id="metric-revenue-php">₱0.00</h3></section>
         </div>
-        <div class="chart-row mt-14">
-          <section class="card chart-card"><h2>Metrics overview</h2><div class="chart-canvas-wrap"><canvas id="chart-metrics-bar"></canvas></div></section>
-          <section class="card chart-card"><h2>Content by category</h2><div class="chart-canvas-wrap"><canvas id="chart-category-pie"></canvas></div></section>
+        <div class="chart-row mt-14 chart-row--split">
+          <section class="card chart-card chart-card--activity">
+            <h2>User activity</h2>
+            <p class="muted small chart-sub">Week view vs month view (film library activity index).</p>
+            <div class="activity-charts-row">
+              <div class="activity-chart-box"><h3 class="activity-chart-title">Last 7 days</h3><div class="chart-canvas-wrap chart-canvas-wrap--activity"><canvas id="chart-user-activity-week"></canvas></div></div>
+              <div class="activity-chart-box"><h3 class="activity-chart-title">Last 6 months</h3><div class="chart-canvas-wrap chart-canvas-wrap--activity"><canvas id="chart-user-activity-month"></canvas></div></div>
+            </div>
+          </section>
+          <section class="card chart-card"><h2>Films by category</h2><p class="muted small chart-sub">Share of each genre / category in your library.</p><div class="chart-canvas-wrap"><canvas id="chart-top-genres"></canvas></div></section>
         </div>
-        <section class="card mt-14">
-          <h2>Latest films</h2>
-          <div class="table-scroll"><table class="data-table"><thead><tr><th>Title</th><th>Category</th><th>Views</th><th>Created</th></tr></thead><tbody id="latest-films-body"></tbody></table></div>
-        </section>
+        <div class="dashboard-widgets-grid mt-14">
+          <section class="card widget-card">
+            <div class="widget-card-head"><h2>Most Viewed Videos</h2><button type="button" class="widget-link link-as-btn no-print" id="dashboard-view-all-videos">View all</button></div>
+            <ul id="most-viewed-list" class="widget-list"></ul>
+          </section>
+          <section class="card widget-card">
+            <div class="widget-card-head"><h2>Top Directors</h2><button type="button" class="widget-link link-as-btn no-print" id="dashboard-view-all-directors">View all</button></div>
+            <ul id="top-directors-list" class="widget-list"></ul>
+          </section>
+          <section class="card widget-card widget-card--wide">
+            <div class="widget-card-head">
+              <h2>Revenue Over Time</h2>
+              <div class="revenue-toggle no-print">
+                <button type="button" class="revenue-period-btn active" data-period="monthly">Monthly</button>
+                <button type="button" class="revenue-period-btn" data-period="yearly">Yearly</button>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap chart-canvas-wrap--sm"><canvas id="chart-revenue-time"></canvas></div>
+          </section>
+          <section class="card widget-card">
+            <div class="widget-card-head"><h2>Top subscribers</h2><button type="button" class="widget-link link-as-btn no-print" id="dashboard-view-all-subs">View all</button></div>
+            <p id="top-earning-empty" class="muted widget-empty">No subscription records yet.</p>
+            <ul id="top-earning-list" class="widget-list hidden"></ul>
+          </section>
+        </div>
       </section>
 
-      <section id="section-users" class="page-section hidden print-area">
+      <!-- Content Management: new film upload -->
+      <section id="section-content-mgmt" class="page-section hidden print-area">
+        <div class="page-head"><h1 class="page-title">Content Management</h1><button type="button" id="content-mgmt-print" class="btn-secondary hidden" aria-hidden="true">Print</button></div>
+        <form id="upload-film-form" class="upload-layout content-mgmt-upload-block">
+          <div class="upload-layout-main">
+            <section class="card">
+              <h2>Upload a new film</h2>
+              <div class="form-grid form-upload upload-form-stack">
+                <label class="upload-field upload-field--full"><span class="upload-label">Film title</span><input name="upload_title" type="text" placeholder="Film title" required></label>
+                <label class="upload-field upload-field--full"><span class="upload-label">Description / Synopsis</span><textarea name="upload_synopsis" id="upload-synopsis" rows="5" placeholder="A short summary of the film..."></textarea></label>
+                <label class="upload-field upload-field--full"><span class="upload-label">Film director</span><input name="upload_director" type="text" placeholder="Film director"></label>
+                <label class="upload-field upload-field--full"><span class="upload-label">Genre / Category</span><select name="upload_category" id="upload-film-category" required></select></label>
+                <label class="upload-field upload-field--full"><span class="upload-label">Release year</span><input name="upload_year" type="text" placeholder="Release year (e.g. 2025)"></label>
+              </div>
+            </section>
+            <section class="card mt-14">
+              <h2>Media files</h2>
+              <p class="muted small">Video file (MP4, MKV, MOV)</p>
+              <label class="file-inline"><input name="upload_main_video" type="file" accept="video/*"> Choose file</label>
+              <p class="muted small mt-14">Thumbnail / poster image</p>
+              <label class="file-inline"><input name="upload_poster" type="file" accept="image/*"> Choose file</label>
+              <p class="muted small mt-14">Trailer / clip (optional)</p>
+              <label class="file-inline"><input name="upload_trailer" type="file" accept="video/*"> Choose file</label>
+              <div class="upload-progress-wrap hidden mt-14" id="upload-main-progress-wrap"><div class="upload-progress-track"><div id="upload-main-progress-bar" class="upload-progress-bar" style="width:0%"></div></div><div id="upload-main-progress-text" class="muted">0%</div></div>
+              <p id="upload-film-status" class="muted mt-14"></p>
+            </section>
+          </div>
+          <div class="upload-layout-side">
+            <section class="card">
+              <h2>Availability &amp; access</h2>
+              <label class="full-row">Status
+                <select name="upload_status">
+                  <option value="draft">Draft (saved, not visible)</option>
+                  <option value="published">Published</option>
+                </select>
+              </label>
+              <label class="full-row">Subscription access
+                <select name="upload_access">
+                  <option value="free">Free</option>
+                  <option value="premium">Premium</option>
+                </select>
+              </label>
+            </section>
+            <button type="submit" class="auth-button mt-14" style="width:100%;">Upload film</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Monetization -->
+      <section id="section-monetization" class="page-section hidden print-area">
         <div class="page-head">
-          <h1 class="page-title">Users</h1>
-          <p class="page-desc muted">Website accounts from <code>user_profiles</code>.</p>
+          <h1 class="page-title">Monetization</h1>
           <div class="toolbar no-print">
-            <input type="search" id="users-search" class="toolbar-input" placeholder="Search email or user id�" aria-label="Search users">
-            <select id="users-filter-plan" class="toolbar-select" aria-label="Filter by plan"><option value="">All plans</option></select>
-            <button type="button" id="users-print" class="btn-secondary">Print</button>
+            <button type="button" id="monetization-print" class="btn-secondary">Print report</button>
           </div>
         </div>
-        <section class="card"><div class="table-scroll"><table class="data-table"><thead><tr><th>User ID</th><th>Email</th><th>Plan</th><th>Created</th><th>Updated</th></tr></thead><tbody id="users-body"></tbody></table></div></section>
+        <section class="card"><h2>Revenue records</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Status</th><th>Created</th></tr></thead><tbody id="revenue-body"></tbody></table></div></section>
+        <section class="card mt-14"><h2>Subscriptions</h2><div class="toolbar no-print" style="margin-bottom:0.75rem"><input type="search" id="subscriptions-search" class="toolbar-input" placeholder="Search subscriptions..." aria-label="Search subscriptions"></div><div class="table-scroll"><table class="data-table"><thead><tr><th>ID</th><th>User</th><th>Plan</th><th>Status</th><th>Start</th><th>End</th><th class="no-print">Receipt</th></tr></thead><tbody id="subscriptions-body"></tbody></table></div></section>
       </section>
 
-      <section id="section-content" class="page-section hidden print-area">
+      <!-- Video List -->
+      <section id="section-video-list" class="page-section hidden print-area">
         <div class="page-head">
-          <h1 class="page-title">Content</h1>
+          <h1 class="page-title">Film Library</h1>
           <div class="toolbar no-print">
-            <input type="search" id="content-search" class="toolbar-input" placeholder="Search title or category�" aria-label="Search content">
-            <select id="content-filter-category" class="toolbar-select" aria-label="Filter category"></select>
-            <button type="button" id="content-print" class="btn-secondary">Print</button>
+            <select id="video-list-status" class="toolbar-select" aria-label="Status"><option value="">All Status</option><option value="Published">Published</option><option value="Draft">Draft</option></select>
+            <select id="video-list-category" class="toolbar-select" aria-label="Category"></select>
+            <input type="search" id="video-list-search" class="toolbar-input" placeholder="Search title..." aria-label="Search films">
+            <button type="button" id="video-list-print" class="btn-secondary hidden" aria-hidden="true">Print</button>
           </div>
         </div>
         <section class="card">
-          <h2>Create film record</h2>
-          <form id="film-create-form" class="form-grid form-upload">
-            <input name="title" type="text" placeholder="Film title" required>
-            <input name="description" type="text" placeholder="Description">
-            <label class="full-row">Category
-              <select name="category" id="film-category" required>
-                <option value="Awarded film">Awarded film</option><option value="Paintings">Paintings</option><option value="Movie">Movie</option><option value="Series">Series</option><option value="Documentary">Documentary</option><option value="Other">Other</option>
-              </select>
-            </label>
-            <button id="upload-film-btn" type="submit">Create Film</button>
-          </form>
-          <p id="film-status" class="muted"></p>
-        </section>
-        <section class="card mt-14">
-          <h2>Upload thumbnail (separate)</h2>
-          <form id="thumbnail-upload-form" class="form-grid form-upload-inline">
-            <select id="thumbnail-film-id" name="film_id" required></select>
-            <label>Thumbnail image <input name="thumbnail" type="file" accept="image/*" required></label>
-            <button type="submit">Upload Thumbnail</button>
-          </form>
-          <div class="thumb-preview-wrap"><img id="thumbnail-preview" class="thumb-preview hidden" alt="Thumbnail preview"></div>
-          <p id="thumbnail-status" class="muted"></p>
-        </section>
-        <section class="card mt-14">
-          <h2>Upload video (separate)</h2>
-          <form id="video-upload-form" class="form-grid form-upload-inline">
-            <select id="video-film-id" name="film_id" required></select>
-            <label>Film video <input name="video" type="file" accept="video/*" required></label>
-            <button type="submit">Upload Video</button>
-          </form>
-          <div class="upload-progress-wrap hidden" id="video-progress-wrap"><div class="upload-progress-track"><div id="video-progress-bar" class="upload-progress-bar" style="width:0%"></div></div><div id="video-progress-text" class="muted">0%</div></div>
-          <p id="video-status" class="muted"></p>
-        </section>
-        <section class="card mt-14">
-          <h2>Films library</h2>
-          <div class="table-scroll"><table class="data-table"><thead><tr><th>Title</th><th>Category</th><th>Thumbnail</th><th>Video</th><th>Media</th></tr></thead><tbody id="films-body"></tbody></table></div>
+          <div class="table-scroll"><table class="data-table data-table-films"><thead><tr><th></th><th>Thumbnail</th><th>Title</th><th>Category</th><th>Status</th><th>Views</th><th>Actions</th></tr></thead><tbody id="video-list-body"></tbody></table></div>
         </section>
       </section>
 
-      <section id="section-revenue" class="page-section hidden print-area"><div class="page-head"><h1 class="page-title">Revenue</h1><div class="toolbar no-print"><input type="search" id="revenue-search" class="toolbar-input" placeholder="Search id, user, status�" aria-label="Search revenue"><button type="button" id="revenue-print" class="btn-secondary">Print</button></div></div><section class="card"><div class="table-scroll"><table class="data-table"><thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Status</th><th>Created</th></tr></thead><tbody id="revenue-body"></tbody></table></div></section></section>
-      <section id="section-subscriptions" class="page-section hidden print-area"><div class="page-head"><h1 class="page-title">Subscriptions</h1><div class="toolbar no-print"><input type="search" id="subscriptions-search" class="toolbar-input" placeholder="Search�" aria-label="Search subscriptions"><button type="button" id="subscriptions-print" class="btn-secondary">Print</button></div></div><section class="card"><div class="table-scroll"><table class="data-table"><thead><tr><th>ID</th><th>User</th><th>Plan</th><th>Status</th><th>Start</th><th>End</th></tr></thead><tbody id="subscriptions-body"></tbody></table></div></section></section>
-      <section id="section-permissions" class="page-section hidden print-area"><div class="page-head"><h1 class="page-title">Permissions</h1><p class="page-desc muted">Head and Developer can review admin accounts and the permission matrix.</p><div class="toolbar no-print"><input type="search" id="permissions-search" class="toolbar-input" placeholder="Search role or page�" aria-label="Search permissions"><button type="button" id="permissions-print" class="btn-secondary">Print</button></div></div><section class="card mt-14"><h2>Page access matrix</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>Role</th><th>Page</th><th>Can view</th><th>Can edit</th></tr></thead><tbody id="permissions-body"></tbody></table></div></section></section>
-      <section id="section-settings" class="page-section hidden print-area"><div class="page-head"><h1 class="page-title">Settings</h1><p class="page-desc muted">Admin app controls and key-value settings.</p><div class="toolbar no-print"><input type="search" id="settings-search" class="toolbar-input" placeholder="Search keys�" aria-label="Search settings"><button type="button" id="settings-pleaseee-btn" class="btn-secondary">Pleaseee</button><button type="button" id="settings-print" class="btn-secondary">Print</button></div></div><section id="settings-elevated-panel" class="card"><h2>Quick add / update</h2><form id="settings-add-form" class="settings-add-form"><input name="setting_key" type="text" placeholder="Setting key" required><input name="setting_value" type="text" placeholder="Value"><button type="submit">Save</button></form><p id="settings-form-status" class="muted"></p></section><section class="card mt-14 settings-graph-card"><h2>Settings Activity</h2><p class="chart-caption muted">A quick summary of settings stored in the app.</p><div class="chart-canvas-wrap"><canvas id="settings-chart-canvas"></canvas></div></section><section class="card mt-14 settings-admin-grid"><h2>Admin Controls</h2><div class="settings-cards"><button type="button" class="settings-tile">General Settings</button><button type="button" class="settings-tile">Promotion Banners</button><button type="button" class="settings-tile">Alert Notifications</button><button type="button" class="settings-tile">Support Settings</button><button type="button" class="settings-tile">Payment Settings</button><button type="button" class="settings-tile">Map Settings</button></div></section><section class="card mt-14"><h2>App settings</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>Key</th><th>Value</th></tr></thead><tbody id="settings-body"></tbody></table></div></section></section>
-      <section id="section-support" class="page-section hidden print-area"><div class="page-head"><h1 class="page-title">Support</h1><p class="page-desc muted">Admin profile, contacts, and AI assistant.</p><div class="toolbar no-print"><button type="button" id="support-print" class="btn-secondary">Print</button></div></div><section class="card"><h2>Current Admin Profile</h2><p><strong>Name:</strong> <span id="support-admin-name">-</span></p><p><strong>Email:</strong> <span id="support-admin-email">-</span></p><p><strong>Mobile:</strong> <span id="support-phone">-</span></p><p><strong>Landline:</strong> <span id="support-landline">-</span></p></section><section class="card mt-14"><h2>AI Chatbot</h2><div id="support-chat-log" class="support-chat-log"><p class="muted">AI Assistant: Hello! Ask me about admin settings, users, subscriptions, or support contacts.</p></div><div class="support-chat-compose"><input id="support-chat-input" type="text" class="toolbar-input" placeholder="Type your support question..."><button type="button" id="support-chat-send">Send</button></div></section></section>
+      <!-- Users -->
+      <section id="section-users" class="page-section hidden print-area">
+        <div class="page-head">
+          <h1 class="page-title">Manage Users</h1>
+          <div class="toolbar no-print">
+            <input type="search" id="users-search" class="toolbar-input" placeholder="Filter users..." aria-label="Filter users">
+            <select id="users-sort-by" class="toolbar-select"><option value="created">Date Added</option><option value="email">Email</option></select>
+            <select id="users-sort-order" class="toolbar-select"><option value="desc">Descending</option><option value="asc">Ascending</option></select>
+            <button type="button" id="users-apply-filter" class="btn-secondary">Apply</button>
+            <button type="button" id="users-print" class="btn-secondary">Print</button>
+          </div>
+        </div>
+        <section class="card"><div class="table-scroll"><table class="data-table"><thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Details</th><th>Date</th><th>Actions</th></tr></thead><tbody id="users-body"></tbody></table></div></section>
+      </section>
+
+      <!-- Film comments -->
+      <section id="section-comments" class="page-section hidden print-area">
+        <div class="page-head">
+          <h1 class="page-title">Comment Management</h1>
+          <div class="toolbar no-print">
+            <input type="search" id="comments-search" class="toolbar-input" placeholder="Search comment, film, user..." aria-label="Search comments">
+            <button type="button" id="comments-print" class="btn-secondary">Print</button>
+          </div>
+        </div>
+        <section class="card"><div class="table-scroll"><table class="data-table data-table-comments"><thead><tr><th>Thumbnail</th><th>Film</th><th>Comment</th><th>Account</th><th>User</th><th>Created</th><th class="no-print">Actions</th></tr></thead><tbody id="comments-body"></tbody></table></div></section>
+      </section>
+
+      <!-- Settings -->
+      <section id="section-settings" class="page-section hidden print-area">
+        <div class="page-head">
+          <div>
+            <p class="page-desc muted">Manage your profile and other administrator accounts.</p>
+            <h1 class="page-title">Admin Settings</h1>
+          </div>
+          <button type="button" id="settings-print" class="btn-secondary">Print</button>
+        </div>
+        <div class="settings-tabs-row no-print">
+          <button type="button" class="settings-tab active" data-tab="profile">My Profile</button>
+          <button type="button" class="settings-tab" data-tab="admins">Manage Admins</button>
+          <button type="button" class="settings-tab" data-tab="backup">Backup &amp; Restore</button>
+          <button type="button" class="settings-tab" data-tab="keys">App keys</button>
+        </div>
+        <div id="settings-panel-profile" class="settings-panel">
+          <div class="settings-profile-grid">
+            <section class="card content-mgmt-card">
+              <h2>Your account</h2>
+              <div class="content-mgmt-fields">
+                <label class="cm-field"><span class="cm-label">Full name (from sign-in)</span><input id="settings-profile-name" type="text" readonly></label>
+                <label class="cm-field"><span class="cm-label">Username</span><input id="settings-profile-username" type="text" readonly></label>
+                <label class="cm-field"><span class="cm-label">Email</span><input id="settings-profile-email" type="text" readonly></label>
+                <label class="cm-field"><span class="cm-label">Auth user ID</span><input id="settings-auth-user-id" type="text" readonly></label>
+                <label class="cm-field"><span class="cm-label">Role (from profiles table)</span><input id="settings-profile-role" type="text" readonly placeholder="Loading…"></label>
+                <label class="cm-field"><span class="cm-label">Member / org label</span><input id="settings-profile-member-role" type="text" readonly placeholder="—"></label>
+              </div>
+              <p class="muted small">Name and email come from Supabase Auth. Role is loaded from <code class="mono">profiles</code> by <code class="mono">id</code> or <code class="mono">user_id</code>.</p>
+            </section>
+            <section class="card content-mgmt-card">
+              <h2>Appearance &amp; workspace</h2>
+              <div class="content-mgmt-fields">
+                <label class="cm-field"><span class="cm-label">Theme</span>
+                  <select id="settings-theme-mode">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                    <option value="system">System</option>
+                  </select>
+                </label>
+                <label class="cm-field"><span class="cm-label">Workspace display profile</span>
+                  <select id="settings-workspace-profile" aria-label="Switch workspace profile"></select>
+                </label>
+              </div>
+              <div class="flex-gap mt-14">
+                <input type="text" id="settings-workspace-new-label" class="toolbar-input" placeholder="Label for current session (e.g. Night shift)">
+                <button type="button" id="btn-workspace-profile-add" class="btn-secondary">Save as profile</button>
+              </div>
+              <p class="muted small">Saved profiles only change the header display name for this browser — they do not switch Supabase accounts.</p>
+            </section>
+            <section class="card content-mgmt-card">
+              <h2>Change password</h2>
+              <p class="muted small">Updates the password for your current Supabase Auth session (this email). Choose at least 8 characters.</p>
+              <div class="content-mgmt-fields">
+                <label class="cm-field"><span class="cm-label">New password</span><input id="settings-new-password" type="password" autocomplete="new-password"></label>
+                <label class="cm-field"><span class="cm-label">Confirm new password</span><input id="settings-confirm-password" type="password" autocomplete="new-password"></label>
+              </div>
+              <p id="settings-password-status" class="muted small" role="status"></p>
+              <button type="button" id="btn-settings-save-password" class="auth-button">Update password</button>
+            </section>
+            <section class="card content-mgmt-card settings-danger-card">
+              <h2>Account &amp; data</h2>
+              <p class="muted small">Removing a <strong>member row</strong> from User Management does not delete a Supabase Auth user. Use the Supabase dashboard → Authentication for full account removal.</p>
+              <p class="muted small mt-14">To leave this admin app, use <strong>Logout</strong> in the sidebar. Clearing browser data removes saved workspace labels only.</p>
+            </section>
+          </div>
+        </div>
+        <div id="settings-panel-admins" class="settings-panel hidden">
+          <section class="card">
+            <div class="widget-card-head"><h2>All admin accounts</h2><button type="button" class="btn-secondary">+ Add New Admin</button></div>
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead><tbody id="admins-table-body"></tbody></table></div>
+          </section>
+        </div>
+        <div id="settings-panel-backup" class="settings-panel hidden">
+          <div class="settings-two-col">
+            <section class="card backup-card backup-card--safe">
+              <h2>Backup Data</h2>
+              <p class="muted">Download a snapshot of configuration keys (export). For full SQL backup use Supabase dashboard.</p>
+              <button type="button" id="btn-backup-download" class="btn-secondary">Download Backup (.json)</button>
+            </section>
+            <section class="card backup-card backup-card--danger">
+              <h2>Restore Data</h2>
+              <p class="muted">Restoring from SQL replaces data. Perform only from Supabase SQL editor with a trusted file.</p>
+              <label class="file-inline"><input type="file" accept=".sql,.json" disabled> Select backup file</label>
+              <button type="button" class="logout-link" style="margin-top:1rem;display:inline-block;" disabled>Restore Database</button>
+            </section>
+          </div>
+        </div>
+        <div id="settings-panel-keys" class="settings-panel hidden">
+          <section id="settings-elevated-panel" class="card"><h2>Quick add / update setting</h2><form id="settings-add-form" class="settings-add-form"><input name="setting_key" type="text" placeholder="Setting key" required><input name="setting_value" type="text" placeholder="Value"><button type="submit">Save</button></form><p id="settings-form-status" class="muted"></p></section>
+          <section class="card mt-14"><h2>App settings</h2><div class="toolbar no-print"><input type="search" id="settings-search" class="toolbar-input" placeholder="Search keys..." aria-label="Search settings"></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Key</th><th>Value</th></tr></thead><tbody id="settings-body"></tbody></table></div></section>
+        </div>
+      </section>
+
+      <section id="section-support" class="page-section hidden print-area">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Support</h1>
+            <p class="page-desc muted">Admin profile, permissions matrix, system snapshot, and support contacts.</p>
+          </div>
+          <div class="toolbar no-print">
+            <button type="button" id="support-print" class="btn-secondary">Print</button>
+          </div>
+        </div>
+        <div class="support-grid">
+          <section class="card support-card">
+            <h2>Admin Profile</h2>
+            <dl class="support-kv">
+              <div><dt>Name</dt><dd id="support-admin-name">-</dd></div>
+              <div><dt>Email</dt><dd id="support-admin-email">-</dd></div>
+              <div><dt>Role</dt><dd id="support-admin-role">-</dd></div>
+              <div><dt>Member role</dt><dd id="support-member-role">-</dd></div>
+              <div><dt>Auth user ID</dt><dd id="support-admin-id" class="mono">-</dd></div>
+              <div><dt>Theme</dt><dd id="support-theme">-</dd></div>
+            </dl>
+          </section>
+          <section class="card support-card">
+            <h2>Support Contacts</h2>
+            <dl class="support-kv">
+              <div><dt>Mobile</dt><dd id="support-phone">-</dd></div>
+              <div><dt>Landline</dt><dd id="support-landline">-</dd></div>
+              <div><dt>Support email</dt><dd id="support-team-email">support@u-films.example</dd></div>
+              <div><dt>Availability</dt><dd id="support-hours">Mon-Sat, 9:00 AM - 8:00 PM</dd></div>
+            </dl>
+          </section>
+          <section class="card support-card">
+            <h2>System Snapshot</h2>
+            <div class="support-stats">
+              <article><h3 id="support-stat-films">0</h3><p>Total films</p></article>
+              <article><h3 id="support-stat-users">0</h3><p>Total users</p></article>
+              <article><h3 id="support-stat-admins">0</h3><p>Admin accounts</p></article>
+              <article><h3 id="support-stat-notifs">0</h3><p>Notifications</p></article>
+            </div>
+            <p class="muted small">Snapshot values update from your current live dashboard data.</p>
+          </section>
+          <section class="card support-card support-card--wide">
+            <h2>Admin permissions</h2>
+            <p class="muted small">View and edit access by role and page (<code class="mono">admin_permissions</code>). Changes are made in Supabase or your SQL migrations.</p>
+            <div class="toolbar no-print" style="margin-bottom:0.75rem">
+              <input type="search" id="permissions-search" class="toolbar-input" placeholder="Search role or page…" aria-label="Search permissions">
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Role</th><th>Page</th><th>Can view</th><th>Can edit</th></tr></thead>
+                <tbody id="permissions-body"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card support-card support-card--wide">
+            <h2>Visit us</h2>
+            <p class="muted small">University of Makati, West Rembo, Philippines</p>
+            <div class="support-map-wrap no-print">
+              <iframe title="University of Makati map" class="support-map-iframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=University%20of%20Makati%20West%20Rembo%20Philippines&output=embed"></iframe>
+            </div>
+            <p class="muted small print-only">Map: University of Makati, West Rembo, Philippines (see live admin for interactive map).</p>
+          </section>
+        </div>
+      </section>
     </main>
+
+      <div id="dashboard-report-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-report-modal-title">
+        <div class="modal-card card report-preview-modal" role="document">
+          <div class="modal-card-head no-print">
+            <h2 id="dashboard-report-modal-title">Analytics report</h2>
+            <button type="button" id="dashboard-report-close" class="btn-secondary" aria-label="Close">×</button>
+          </div>
+          <p class="muted small no-print">Snapshot of KPIs and charts at the time you opened this report. Use Print / Save PDF for a full-page document.</p>
+          <div id="dashboard-report-preview-body" class="report-preview-body"></div>
+          <div class="report-preview-actions no-print">
+            <button type="button" id="dashboard-report-print-confirm" class="auth-button">Print / Save PDF</button>
+            <button type="button" id="dashboard-report-cancel" class="btn-secondary">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="subscription-receipt-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="subscription-receipt-heading">
+        <div class="modal-card card" role="document">
+          <div class="modal-card-head">
+            <h2 id="subscription-receipt-heading">Subscription receipt</h2>
+            <button type="button" id="subscription-receipt-close" class="btn-secondary" aria-label="Close">×</button>
+          </div>
+          <div id="subscription-receipt-print-area" class="subscription-receipt-box">
+            <div class="print-report-brand subscription-receipt-brand">
+              <img src="pictures/U-FILMS.png" alt="" class="print-report-logo" onerror="this.classList.add('hidden');">
+              <div>
+                <h3>U-FILMS</h3>
+                <p class="muted small">Subscription receipt</p>
+              </div>
+            </div>
+            <dl id="subscription-receipt-fields" class="support-kv"></dl>
+          </div>
+          <div class="report-preview-actions">
+            <button type="button" id="subscription-receipt-print-btn" class="btn-secondary">Print receipt</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="edit-film-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-film-modal-heading">
+        <div class="modal-card card" role="document">
+          <div class="modal-card-head"><h2 id="edit-film-modal-heading">Edit Film</h2><button type="button" id="modal-edit-film-close" class="btn-secondary" aria-label="Close">×</button></div>
+          <form id="edit-film-form">
+            <input type="hidden" name="edit_id" id="edit-film-id">
+            <label>Title <input name="edit_title" id="edit-film-title-input" type="text" required></label>
+            <label>Category <select name="edit_category" id="edit-film-category"></select></label>
+            <label>Status <select name="edit_status" id="edit-film-status"><option value="Published">Published</option><option value="Draft">Draft</option></select></label>
+            <label>Director <input name="edit_director" id="edit-film-director" type="text"></label>
+            <label>Release year <input name="edit_year" id="edit-film-year" type="text" inputmode="numeric" placeholder="e.g. 2025"></label>
+            <label>Description <textarea name="edit_description" id="edit-film-description" rows="4"></textarea></label>
+            <label>New thumbnail <input name="edit_thumb" type="file" accept="image/*"></label>
+            <button type="submit" class="auth-button">Save changes</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="edit-user-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-user-modal-heading">
+        <div class="modal-card card" role="document">
+          <div class="modal-card-head"><h2 id="edit-user-modal-heading">Edit user</h2><button type="button" id="modal-edit-user-close" class="btn-secondary" aria-label="Close">×</button></div>
+          <form id="edit-user-form">
+            <input type="hidden" name="user_id" id="edit-user-id">
+            <label class="cm-field"><span class="cm-label">Email</span><input id="edit-user-email" type="email" disabled autocomplete="off" class="input-disabled-muted"></label>
+            <label class="cm-field"><span class="cm-label">Subscription plan</span>
+              <select name="plan" id="edit-user-plan">
+                <option value="">Not set</option>
+                <option value="free">Free</option>
+                <option value="premium">Premium</option>
+                <option value="pro">Pro</option>
+              </select>
+            </label>
+            <p id="edit-user-status" class="muted small"></p>
+            <button type="submit" class="auth-button">Save changes</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="admin-delete-modal" class="modal-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="admin-delete-modal-heading">
+        <div class="modal-card card" role="document">
+          <div class="modal-card-head"><h2 id="admin-delete-modal-heading">Confirm removal</h2><button type="button" id="admin-delete-modal-close" class="btn-secondary" aria-label="Close">×</button></div>
+          <p id="admin-delete-modal-lead" class="muted small admin-delete-modal-lead"></p>
+          <div class="admin-delete-modal-ident-row">
+            <p id="admin-delete-modal-ident" class="admin-delete-modal-ident mono" aria-live="polite"></p>
+            <button type="button" class="btn-secondary" id="admin-delete-cancel">Cancel</button>
+          </div>
+          <button type="button" class="auth-button btn-danger admin-delete-confirm-full" id="admin-delete-confirm">Remove</button>
+        </div>
+      </div>
+
+      <div id="admin-floating-chat-panel" class="admin-floating-chat-panel hidden" aria-live="polite">
+        <div class="admin-floating-chat-head">
+          <span class="admin-floating-chat-title">Admin assistant</span>
+          <button type="button" id="admin-chat-close" class="admin-chat-icon-close" aria-label="Close chat">×</button>
+        </div>
+        <div id="admin-floating-chat-log" class="admin-floating-chat-log"></div>
+        <div class="admin-chat-quick-row no-print">
+          <button type="button" class="admin-chat-quick" data-q="How do I upload a film?">Upload</button>
+          <button type="button" class="admin-chat-quick" data-q="Video list edit and publish">Video list</button>
+          <button type="button" class="admin-chat-quick" data-q="Admin roles and who can access each page">Access</button>
+          <button type="button" class="admin-chat-quick" data-q="Backup and export settings">Backup</button>
+        </div>
+        <div class="admin-floating-chat-compose">
+          <input type="text" id="admin-floating-chat-input" class="toolbar-input" placeholder="Ask about the admin panel..." autocomplete="off">
+          <button type="button" id="admin-floating-chat-send" class="btn-secondary">Send</button>
+        </div>
+      </div>
+      <button type="button" id="admin-chat-launcher" class="admin-chat-launcher hidden no-print" aria-label="Open admin assistant" aria-expanded="false" aria-controls="admin-floating-chat-panel">
+        <img src="pictures/riz.gif" alt="" class="admin-chat-launcher-img" width="80" height="80" decoding="async">
+        <span class="admin-chat-launcher-fallback" aria-hidden="true">?</span>
+      </button>
+    </div>
   </section>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.1.0/dist/tus.min.js"></script>
   <script src="static/config.js"></script>
-  <script src="static/auth.js"></script>
+  <script src="static/oauth-helpers.js"></script>
   <script src="static/app.js"></script>
   <div id="access-toast" class="access-toast hidden"></div>
 </body>

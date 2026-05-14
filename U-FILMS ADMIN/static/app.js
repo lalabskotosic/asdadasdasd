@@ -45,6 +45,31 @@
   function wireStaticActions() {
     const loginForm = document.getElementById("login-form");
     if (loginForm) loginForm.addEventListener("submit", onLogin);
+
+    const loginGoogleBtn = document.getElementById("login-google-btn");
+    if (loginGoogleBtn && window.UFilmsOAuth) {
+      loginGoogleBtn.addEventListener("click", async () => {
+        const errorEl = document.getElementById("login-error");
+        if (errorEl) {
+          errorEl.classList.add("hidden");
+          errorEl.textContent = "";
+        }
+
+        loginGoogleBtn.disabled = true;
+        try {
+          await window.UFilmsOAuth.signInWithGoogle(supabase);
+        } catch (err) {
+          if (errorEl) {
+            errorEl.textContent = err?.message || "Google sign-in failed.";
+            errorEl.classList.remove("hidden");
+          }
+          console.error("Google login error:", err);
+        } finally {
+          loginGoogleBtn.disabled = false;
+        }
+      });
+    }
+
     const logoutBtn = document.getElementById("logout-btn");
     if (logoutBtn) logoutBtn.addEventListener("click", async (e) => { e.preventDefault(); await supabase.auth.signOut(); window.location.reload(); });
     document.querySelectorAll(".menu a[data-section]").forEach((link) => link.addEventListener("click", async (e) => { e.preventDefault(); showSection(link.dataset.section); await loadSection(link.dataset.section); }));
@@ -317,70 +342,6 @@
   function isThisMonth(v) { if (!v) return false; const d = new Date(v), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); }
   function esc(v) { return String(v ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
 })();
-/* U-FILMS Admin app: Supabase-backed dashboard */
-(function () {
-  const cfg = window.APP_CONFIG || {};
-  const tables = cfg.tables || {};
-  const categoryOptions = ["Awarded film", "Paintings", "Movie", "Series", "Documentary", "Other"];
-
-  let supabase = null;
-  let currentUser = null;
-  let metricsBarChart = null;
-  let categoryPieChart = null;
-  let state = {
-    users: [],
-    films: [],
-    revenue: [],
-    subscriptions: [],
-    permissions: [],
-    settings: []
-  };
-
-  window.addEventListener("DOMContentLoaded", init);
-
-  async function init() {
-    dedupeCorruptedDom();
-    wireStaticActions();
-
-    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || cfg.supabaseAnonKey.includes("REPLACE")) {
-      showGlobalError("Supabase config is missing in static/config.js");
-      return;
-    }
-
-    supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-    const { data } = await supabase.auth.getSession();
-
-    if (!data.session) {
-      setAuthMode(false);
-      return;
-    }
-
-    currentUser = data.session.user;
-    setAuthMode(true);
-    hydrateUserChip();
-    await refreshAllData();
-    showSection("analytics");
-  }
-
-  function dedupeCorruptedDom() {
-    const uniqueIds = [
-      "login-view", "app-view", "login-form",
-      "section-analytics", "section-users", "section-content", "section-revenue",
-      "section-subscriptions", "section-permissions", "section-settings",
-      "latest-films-body", "users-body", "films-body", "revenue-body",
-      "subscriptions-body", "permissions-body", "settings-body"
-    ];
-
-    uniqueIds.forEach((id) => {
-      const nodes = Array.from(document.querySelectorAll(`#${id}`));
-      nodes.slice(1).forEach((node) => {
-        const wrapper = node.closest("section.page-section, section#app-view, section#login-view") || node;
-        wrapper.remove();
-      });
-    });
-  }
-
-  function wireStaticActions() {
     const loginForm = document.getElementById("login-form");
     if (loginForm) loginForm.addEventListener("submit", onLogin);
 
@@ -1063,22 +1024,26 @@ let cachedData = {
 
 // Initialize on DOM load
 if (typeof window !== 'undefined') {
-  window.addEventListener('DOMContentLoaded', initApp);
+  window.addEventListener('DOMContentLoaded', (event) => {
+    if (window.__UFILMS_APP_BOOTED__) return;
+    initApp();
+  });
 }
 
 async function initApp() {
   dedupeCorruptedDom();
 
   // Initialize Supabase
-  if (window.APP_CONFIG) {
-    const cfg = window.APP_CONFIG;
-    if (cfg.supabaseUrl && cfg.supabaseAnonKey && !cfg.supabaseAnonKey.includes('REPLACE')) {
-      supabaseClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-    } else {
-      console.error('Invalid Supabase configuration');
-      return;
+  const cfg = window.APP_CONFIG;
+  if (!cfg || !cfg.supabaseUrl || !cfg.supabaseAnonKey || cfg.supabaseAnonKey.includes('REPLACE')) {
+    console.error('Invalid Supabase configuration');
+    if (typeof showGlobalError === 'function') {
+      showGlobalError('Supabase config missing or invalid. Copy static/config.example.js to static/config.js and update the keys.');
     }
+    return;
   }
+
+  supabaseClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
 
   // Check authentication
   const { data: { session } } = await supabaseClient.auth.getSession();
@@ -1118,7 +1083,33 @@ function dedupeCorruptedDom() {
  */
 function setupLoginForm() {
   const form = document.getElementById('login-form');
-  form.addEventListener('submit', handleLogin);
+  if (form) {
+    form.addEventListener('submit', handleLogin);
+  }
+
+  const googleBtn = document.getElementById('login-google-btn');
+  if (googleBtn && window.UFilmsOAuth) {
+    googleBtn.addEventListener('click', async () => {
+      const errorEl = document.getElementById('login-error');
+      if (errorEl) {
+        errorEl.classList.add('hidden');
+        errorEl.textContent = '';
+      }
+
+      googleBtn.disabled = true;
+      try {
+        await window.UFilmsOAuth.signInWithGoogle(supabaseClient);
+      } catch (err) {
+        if (errorEl) {
+          errorEl.textContent = err?.message || 'Google sign-in failed.';
+          errorEl.classList.remove('hidden');
+        }
+        console.error('Google login error:', err);
+      } finally {
+        googleBtn.disabled = false;
+      }
+    });
+  }
 }
 
 /**
@@ -1202,37 +1193,50 @@ function setupAppEvents() {
  * Navigate to section
  */
 function navigateToSection(section) {
-  currentSection = section;
+  const sectionMap = {
+    'analytics': 'analytics',
+    'users': 'users',
+    'content': 'content-mgmt',
+    'content-mgmt': 'content-mgmt',
+    'monetization': 'monetization',
+    'video-list': 'video-list',
+    'comments': 'comments',
+    'settings': 'settings',
+    'support': 'support'
+  };
+  const resolvedSection = sectionMap[section] || section;
+  currentSection = resolvedSection;
 
   // Update active menu
   document.querySelectorAll('.menu a').forEach(a => a.classList.remove('active'));
-  document.querySelector(`[data-section="${section}"]`).classList.add('active');
+  const activeLink = document.querySelector(`[data-section="${section}"]`) || document.querySelector(`[data-section="${resolvedSection}"]`);
+  if (activeLink) activeLink.classList.add('active');
 
   // Hide all sections
   document.querySelectorAll('.page-section').forEach(s => s.classList.add('hidden'));
 
   // Show selected section
-  document.getElementById(`section-${section}`).classList.remove('hidden');
+  const sectionEl = document.getElementById(`section-${resolvedSection}`);
+  if (sectionEl) {
+    sectionEl.classList.remove('hidden');
+  }
 
   // Load section-specific data
-  switch (section) {
+  switch (resolvedSection) {
     case 'analytics':
       loadAnalyticsData();
       break;
     case 'users':
       loadUsersData();
       break;
-    case 'content':
+    case 'content-mgmt':
+    case 'video-list':
       loadContentData();
       break;
-    case 'revenue':
+    case 'monetization':
       loadRevenueData();
       break;
-    case 'subscriptions':
-      loadSubscriptionsData();
-      break;
-    case 'permissions':
-      loadPermissionsData();
+    default:
       break;
   }
 }
